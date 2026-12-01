@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Claude Agent Control Center</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">C</div>
+        <div>
+          <strong>Claude</strong>
+          <span>Control Center</span>
+        </div>
+      </div>
+      <nav aria-label="PagrindinÄ navigacija">
+        <button class="nav-item active" data-target="dashboard"><span>â</span> Valdymas</button>
+        <button class="nav-item" data-target="tasks"><span>â·</span> UÅ¾duotys</button>
+        <button class="nav-item" data-target="results"><span>â¤</span> Rezultatai</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="service-state"><span id="service-dot" class="status-dot neutral"></span><div><strong id="service-label">Tikrinama</strong><small>Render orkestratorius</small></div></div>
+        <form method="post" action="/logout"><button class="nav-item logout" type="submit"><span>âª</span> Atsijungti</button></form>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">DARBO ERDVÄ</p>
+          <h1>AgentÅ³ valdymo centras</h1>
+        </div>
+        <button id="new-task-shortcut" class="button button-primary">ï¼ Nauja uÅ¾duotis</button>
+      </header>
+
+      <section id="dashboard" class="view active-view">
+        <div id="config-warning" class="banner warning" hidden></div>
+        <div class="metrics" aria-label="UÅ¾duoÄiÅ³ suvestinÄ">
+          <article><span>Vykdoma</span><strong id="count-running">0</strong><small>aktyvios uÅ¾duotys</small></article>
+          <article><span>EilÄje</span><strong id="count-queued">0</strong><small>laukia vykdymo</small></article>
+          <article><span>Baigta</span><strong id="count-completed">0</strong><small>parengti rezultatai</small></article>
+          <article><span>Klaidos</span><strong id="count-failed">0</strong><small>reikia perÅ¾iÅ«ros</small></article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel compose-panel" id="compose-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">VYKDYK</p><h2>Nauja uÅ¾duotis</h2></div>
+              <span class="hint">Ctrl + Enter</span>
+            </div>
+            <form id="task-form">
+              <label for="task-title">Pavadinimas</label>
+              <input id="task-title" maxlength="120" placeholder="Pvz., PDB IS rizikÅ³ analizÄ" required>
+              <label for="task-prompt">UÅ¾duotis agentui</label>
+              <textarea id="task-prompt" maxlength="30000" rows="7" placeholder="AiÅ¡kiai apraÅ¡ykite tikslÄ, reikalingÄ rezultatÄ ir svarbius apribojimusâ¦" required></textarea>
+
+              <div class="field-row">
+                <div><label>Pasirinkite agentus</label><small>Galima vykdyti keliems agentams lygiagreÄiai</small></div>
+                <button id="clear-workers" class="text-button" type="button">IÅ¡valyti</button>
+              </div>
+              <div id="worker-grid" class="worker-grid" aria-live="polite"></div>
+              <p id="form-error" class="form-error" hidden></p>
+              <div class="form-actions">
+                <span id="selection-count">Pasirinkta: 0</span>
+                <button id="submit-task" class="button button-primary" type="submit">Paleisti uÅ¾duotÄ¯ â</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel activity-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">STATUSAS</p><h2>Naujausia veikla</h2></div>
+              <button class="text-button" data-target="tasks">Visos uÅ¾duotys</button>
+            </div>
+            <div id="activity-list" class="activity-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="tasks" class="view">
+        <div class="view-heading"><div><p class="eyebrow">STATUSAS</p><h2>Visos uÅ¾duotys</h2></div><select id="task-filter" aria-label="Filtruoti pagal bÅ«senÄ"><option value="">Visos bÅ«senos</option><option value="queued">EilÄje</option><option value="running">Vykdoma</option><option value="completed">Baigta</option><option value="failed">Klaida</option><option value="cancelled">AtÅ¡aukta</option></select></div>
+        <section class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>UÅ¾duotis</th><th>Agentas</th><th>BÅ«sena</th><th>Sukurta</th><th></th></tr></thead><tbody id="tasks-table"></tbody></table></div></section>
+      </section>
+
+      <section id="results" class="view">
+        <div class="view-heading"><div><p class="eyebrow">REZULTATAI</p><h2>Parengti darbai</h2></div><p>PerÅ¾iÅ«rÄkite, kopijuokite arba atsisiÅ³skite.</p></div>
+        <div id="results-grid" class="results-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="result-dialog" class="result-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">REZULTATAS</p><h2 id="dialog-title">UÅ¾duoties rezultatas</h2><p id="dialog-meta"></p></div><button id="dialog-close" class="icon-button" aria-label="UÅ¾daryti">Ã</button></div>
+    <div class="dialog-actions"><button id="copy-result" class="button button-secondary">Kopijuoti</button><a id="download-txt" class="button button-secondary" href="#">TXT</a><a id="download-json" class="button button-secondary" href="#">JSON</a><button id="cancel-task" class="button button-danger" hidden>AtÅ¡aukti</button></div>
+    <pre id="dialog-result" tabindex="0"></pre>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
