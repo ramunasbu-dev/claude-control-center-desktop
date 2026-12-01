@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prisijungti Â· Claude Control Center</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <div class="brand-mark" aria-hidden="true">C</div>
+    <p class="eyebrow">CLAUDE AGENTAI</p>
+    <h1>Control Center</h1>
+    <p class="login-copy">Darbalaukio valdymo centras devyniems Claude agentams.</p>
+    <form method="post" action="/login" class="login-form">
+      <label for="password">SlaptaÅ¾odis</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+      <p id="login-error" class="form-error" hidden>Neteisingas slaptaÅ¾odis.</p>
+      <button type="submit" class="button button-primary">Prisijungti</button>
+    </form>
+    <p class="security-note">Sesija saugoma saugiame HTTP-only slapuke. Orkestratoriaus API raktas narÅ¡yklei neatskleidÅ¾iamas.</p>
+  </main>
+  <script>
+    if (new URLSearchParams(location.search).has('error')) {
+      document.getElementById('login-error').hidden = false;
+    }
+  </script>
+</body>
+</html>
