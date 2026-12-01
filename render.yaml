@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: claude-control-center-desktop
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: ORCHESTRATOR_BASE_URL
+        value: https://copilot-claude-orchestrator.onrender.com
+      - key: ORCHESTRATOR_API_KEY
+        sync: false
+      - key: CONTROL_CENTER_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TASKS_DB_PATH
+        value: /tmp/control-center.db
+      - key: BACKGROUND_WORKERS
+        value: "2"
+      - key: ORCHESTRATOR_TIMEOUT_SECONDS
+        value: "600"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SESSION_MAX_AGE_SECONDS
+        value: "43200"
