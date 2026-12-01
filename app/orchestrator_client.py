@@ -26,7 +26,7 @@ class OrchestratorClient:
         if not self.api_key:
             raise OrchestratorError("Orchestrator API key is not configured")
 
-        payload = {"task": prompt, "worker": worker}
+        payload = {"objective": prompt, "worker": worker}
         headers = {
             "X-Orchestrator-Key": self.api_key,
             "Accept": "application/json",
